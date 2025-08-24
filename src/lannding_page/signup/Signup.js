@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 
 const Signup = () => {
-  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -12,6 +10,7 @@ const Signup = () => {
   });
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState(""); // Added success message state
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -20,6 +19,7 @@ const Signup = () => {
   const handleSignup = async (e) => {
     e.preventDefault();
     setErrorMsg("");
+    setSuccessMsg("");
 
     const { name, email, password, confirmPassword } = formData;
 
@@ -36,24 +36,26 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post("https://spacespark-backend.onrender.com/signup", {
-        name,
-        email,
-        password,
-      });
+      const response = await axios.post(
+        "https://spacespark-backend.onrender.com/signup",
+        { name, email, password }
+      );
 
       if (response.status === 201) {
         // Save user in localStorage
         localStorage.setItem("currentUser", JSON.stringify(response.data.user));
-        // Redirect to Dashboard
-        navigate("/dashboard");
+
+        // Show success alert
+        setSuccessMsg("Account created successfully! Redirecting to Dashboard...");
+
+        // Redirect after a short delay so user can see alert
+        setTimeout(() => {
+          window.location.href = "https://space-spark-dashboard.vercel.app/";
+        }, 1500);
       }
     } catch (err) {
       console.error("Signup error:", err.response?.data || err.message);
-
-      // Show the exact backend error
-      const backendMessage = err.response?.data?.message;
-      setErrorMsg(backendMessage || "Signup failed. Try again.");
+      setErrorMsg(err.response?.data?.message || "Signup failed. Try again.");
     } finally {
       setLoading(false);
     }
@@ -69,6 +71,10 @@ const Signup = () => {
 
               {errorMsg && (
                 <div className="alert alert-danger text-center">{errorMsg}</div>
+              )}
+
+              {successMsg && (
+                <div className="alert alert-success text-center">{successMsg}</div>
               )}
 
               <form onSubmit={handleSignup}>

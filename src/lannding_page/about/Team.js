@@ -145,7 +145,16 @@ function Team() {
               Join thousands of traders who've ignited their potential with
               ScoreSpark
             </p>
-            <button className="cta-button">Open Account</button>
+            <button
+              className="p-2 btn btn-primary fs-5 mb-5"
+              style={{ margin: "0 auto", width: "20%", display: "block" }}
+              onClick={() =>
+                (window.location.href =
+                  "https://space-spark-frontend.vercel.app/signup")
+              }
+            >
+              Signup Now
+            </button>
           </div>
         </div>
       </section>
